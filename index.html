@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Ujian Online - Pendapatan Nasional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================================== */
+        /* CSS: Gaya Aplikasi Kuis (Biru-Putih) */
+        /* ==================================== */
+
+        :root {
+            --primary-color: #2196F3; /* Biru Cerah */
+            --secondary-color: #FFFFFF; /* Putih */
+            --text-color: #333333;
+            --light-bg: #E3F2FD; /* Biru Sangat Lembut */
+            --shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.3s;
+        }
+
+        /* Gaya Dasar dan Font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Kontainer Utama */
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--secondary-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            box-sizing: border-box;
+            transition: all var(--transition-speed) ease-in-out;
+        }
+
+        /* Header dan Judul */
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        h2 {
+            color: #555;
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #EEE;
+            padding-bottom: 15px;
+        }
+
+        /* Card Soal */
+        .question-card {
+            background-color: var(--secondary-color);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            transition: opacity var(--transition-speed), transform var(--transition-speed);
+        }
+
+        /* Animasi Transisi */
+        .fade-out {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Indikator Soal dan Timer */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px 0;
+        }
+
+        .question-indicator, .timer {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .timer {
+            color: var(--primary-color);
+        }
+
+        /* Gaya Pertanyaan */
+        .question-text {
+            font-size: 1.25em;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        /* Opsi Jawaban (Custom Radio) */
+        .options-container label {
+            display: block;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #F8F8FF; /* Light Lavender */
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color var(--transition-speed), border-color var(--transition-speed);
+            border: 2px solid #EEE;
+            font-size: 1em;
+        }
+
+        .options-container label:hover {
+            background-color: #E0F7FA; /* Light Cyan */
+        }
+
+        .options-container input[type="radio"] {
+            display: none;
+        }
+
+        /* Gaya saat Opsi Terpilih */
+        .options-container input[type="radio"]:checked + label {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            font-weight: 600;
+            border-color: var(--primary-color);
+        }
+
+        /* Kontainer Tombol Navigasi */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        /* Gaya Tombol */
+        .btn {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color var(--transition-speed), transform 0.1s;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #1565C0; /* Biru Lebih Gelap */
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #CFD8DC; /* Abu Lembut */
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #B0BEC5;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Start Screen dan Hasil */
+        #start-screen, #result-screen, #completed-message, #download-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        #start-screen input {
+            padding: 12px;
+            width: 80%;
+            max-width: 300px;
+            margin: 10px 0 25px 0;
+            border: 1px solid #CCC;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        #result-screen h3, #completed-message h3 {
+            font-size: 1.8em;
+            color: #4CAF50; /* Hijau Sukses */
+            margin-bottom: 10px;
+        }
+
+        #score-display {
+            font-size: 3.5em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 15px 0;
+        }
+
+        #download-container {
+            margin-top: 20px;
+            border-top: 1px dashed #CCC;
+            padding-top: 20px;
+        }
+
+        /* Pesan Selesai */
+        #completed-message {
+            padding: 50px 20px;
+        }
+        #completed-message h3 {
+            color: var(--primary-color);
+            font-size: 2.2em;
+        }
+        #completed-message p {
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        /* Responsif */
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 15px;
+            }
+            .navigation-buttons {
+                flex-direction: column;
+            }
+            .question-text {
+                font-size: 1.1em;
+            }
+            #score-display {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div id="completed-message" style="display: none;">
+            <h3>Kuis Sudah Selesai</h3>
+            <p>Kamu sudah menyelesaikan kuis ini. Terima kasih!</p>
+            <p>Silakan hubungi Guru/Admin jika ada masalah.</p>
+        </div>
+
+        <div id="start-screen">
+            <h1>Kuis Ekonomi Kelas XI</h1>
+            <h2>Materi: Pendapatan Nasional (25 Soal)</h2>
+            <p>Silakan masukkan nama lengkap Anda untuk memulai kuis:</p>
+            <input type="text" id="student-name" placeholder="Nama Lengkap" required>
+            <button id="start-btn" class="btn btn-primary" onclick="startQuiz()" disabled>Mulai Kuis Sekarang</button>
+        </div>
+
+        <div id="quiz-screen" style="display: none;">
+            <div class="quiz-header">
+                <p class="question-indicator"><span id="current-q-index">1</span> dari <span id="total-q-count">25</span></p>
+                <p class="timer">Waktu: <span id="time-spent">00:00</span></p>
+            </div>
+            
+            <div id="question-card" class="question-card fade-in">
+                <p id="question-text" class="question-text">Memuat pertanyaan...</p>
+                <div id="options-container" class="options-container">
+                    </div>
+            </div>
+            
+            <div class="navigation-buttons">
+                <button id="prev-btn" class="btn btn-secondary" onclick="navigateQuestion(-1)" disabled>← Sebelumnya</button>
+                <button id="next-btn" class="btn btn-primary" onclick="navigateQuestion(1)">Selanjutnya →</button>
+            </div>
+        </div>
+
+        <div id="result-screen" style="display: none;">
+            <h3>🎉 Kerja Bagus!</h3>
+            <p id="result-comment">Anda telah menyelesaikan kuis.</p>
+            <div id="score-display">0 / 25</div>
+            
+            <div id="download-container" style="display: none;">
+                <p>Opsi Admin/Guru:</p>
+                <button id="download-btn" class="btn btn-primary" onclick="downloadResults()">
+                    ⬇️ Download Hasil Semua Siswa (CSV)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================================== */
+        /* JAVASCRIPT: Logika Kuis */
+        /* ==================================== */
+
+        // 1. DATA SOAL
+        const quizData = [
+            { question: "Jumlah total nilai barang dan jasa akhir yang dihasilkan oleh suatu negara dalam periode tertentu, berdasarkan batas wilayah, disebut...", options: ["A. Produk Nasional Bruto", "B. Produk Domestik Bruto", "C. Produk Nasional Neto", "D. Pendapatan Per Kapita"], answer: "B. Produk Domestik Bruto" },
+            { question: "Pendapatan Nasional yang dihitung dengan menjumlahkan seluruh pengeluaran rumah tangga, perusahaan, pemerintah, dan selisih ekspor impor disebut pendekatan...", options: ["A. Produksi", "B. Pendapatan", "C. Pengeluaran", "D. Konsumsi"], answer: "C. Pengeluaran" },
+            { question: "PNB (Produk Nasional Bruto) dihitung dengan rumus...", options: ["A. PDB + Pendapatan WNA di DN", "B. PDB - Pendapatan WNA di DN", "C. PDB + Pendapatan WNI di LN - Pendapatan WNA di DN", "D. PDB + Pendapatan WNA di DN - Pendapatan WNI di LN"], answer: "C. PDB + Pendapatan WNI di LN - Pendapatan WNA di DN" },
+            { question: "Komponen Pendapatan Nasional yang menunjukkan nilai penyusutan barang modal adalah...", options: ["A. Pajak Tidak Langsung", "B. Transfer Payment", "C. Depresiasi", "D. Subsidi"], answer: "C. Depresiasi" },
+            { question: "Pendapatan yang diterima masyarakat yang siap untuk dibelanjakan atau ditabung disebut...", options: ["A. Pendapatan Pribadi (PI)", "B. Pendapatan Disposabel (DI)", "C. Pendapatan Nasional Neto (NNI)", "D. Produk Nasional Neto (NNP)"], answer: "B. Pendapatan Disposabel (DI)" },
+            { question: "Balas jasa yang diterima oleh pemilik faktor produksi berupa tanah dalam pendekatan pendapatan adalah...", options: ["A. Upah", "B. Bunga", "C. Sewa", "D. Laba"], answer: "C. Sewa" },
+            { question: "Tujuan utama perhitungan Pendapatan Nasional adalah...", options: ["A. Mengetahui tingkat inflasi tahunan", "B. Mengukur tingkat kemakmuran suatu negara", "C. Menghitung jumlah utang luar negeri", "D. Menentukan besarnya subsidi pemerintah"], answer: "B. Mengukur tingkat kemakmuran suatu negara" },
+            { question: "Pendapatan Per Kapita adalah...", options: ["A. PDB dibagi jumlah penduduk", "B. PNB dibagi jumlah tenaga kerja", "C. PNN dibagi jumlah modal", "D. PI dibagi jumlah rumah tangga"], answer: "A. PDB dibagi jumlah penduduk" },
+            { question: "Jika nilai PDB suatu negara pada tahun 2024 lebih tinggi dari tahun 2023, ini berarti...", options: ["A. Kemakmuran pasti meningkat", "B. Volume produksi barang/jasa atau harga naik, atau keduanya", "C. Inflasi pasti terjadi", "D. Penduduk tidak bertambah"], answer: "B. Volume produksi barang/jasa atau harga naik, atau keduanya" },
+            { question: "Pendapatan Nasional yang dihitung berdasarkan harga yang berlaku pada tahun tersebut disebut...", options: ["A. Pendapatan Nasional Harga Konstan", "B. Pendapatan Nasional Harga Berlaku (Nominal)", "C. Pendapatan Nasional Harga Riil", "D. Pendapatan Nasional Potensial"], answer: "B. Pendapatan Nasional Harga Berlaku (Nominal)" },
+            { question: "Pendapatan yang sudah dikurangi dengan Pajak Langsung (seperti Pajak Penghasilan) adalah...", options: ["A. NNI", "B. NNP", "C. PI", "D. DI"], answer: "D. DI" },
+            { question: "Komponen yang termasuk dalam pendekatan produksi adalah...", options: ["A. Sewa, Upah, Bunga, Laba", "B. Pengeluaran Konsumsi (C), Investasi (I), Pemerintah (G), Ekspor Neto (X-M)", "C. Nilai Tambah Bruto dari seluruh sektor ekonomi", "D. Transfer Payment dan Pajak Tidak Langsung"], answer: "C. Nilai Tambah Bruto dari seluruh sektor ekonomi" },
+            { question: "Jika NNP dikurangi Pajak Tidak Langsung dan ditambahkan Subsidi, hasilnya adalah...", options: ["A. Pendapatan Pribadi (PI)", "B. Produk Domestik Bruto (PDB)", "C. Pendapatan Nasional Neto (NNI)", "D. Produk Nasional Bruto (PNB)"], answer: "C. Pendapatan Nasional Neto (NNI)" },
+            { question: "Pendapatan nasional yang digunakan untuk mengukur pertumbuhan ekonomi adalah...", options: ["A. Pendapatan Nasional Riil", "B. Pendapatan Nasional Nominal", "C. Pendapatan Pribadi", "D. Produk Domestik Bruto"], answer: "A. Pendapatan Nasional Riil" },
+            { question: "Transfer Payment (pembayaran transfer) yang termasuk dalam perhitungan Pendapatan Pribadi (PI) adalah...", options: ["A. Bunga pinjaman bank", "B. Gaji karyawan", "C. Bantuan sosial/pensiun", "D. Pembelian bahan baku"], answer: "C. Bantuan sosial/pensiun" },
+            { question: "Manakah yang BUKAN merupakan manfaat dari mengetahui Pendapatan Nasional?", options: ["A. Sebagai dasar perbandingan dengan negara lain", "B. Mengetahui struktur perekonomian suatu negara", "C. Menentukan harga jual produk ekspor", "D. Menilai keberhasilan pembangunan ekonomi"], answer: "C. Menentukan harga jual produk ekspor" },
+            { question: "Istilah untuk pendapatan yang mengacu pada total output yang dihasilkan oleh warga negara, baik di dalam maupun di luar negeri, adalah...", options: ["A. PDB", "B. PNN", "C. PNB", "D. DI"], answer: "C. PNB" },
+            { question: "Pendekatan Pendapatan Nasional yang menjumlahkan C + I + G + (X-M) adalah...", options: ["A. Pendekatan Produksi", "B. Pendekatan Pendapatan", "C. Pendekatan Pengeluaran", "D. Pendekatan Sektor"], answer: "C. Pendekatan Pengeluaran" },
+            { question: "Jika Pendapatan Per Kapita Riil meningkat, ini mengindikasikan bahwa...", options: ["A. Inflasi tinggi", "B. Perekonomian secara umum membaik", "C. Tingkat pengangguran naik", "D. Jumlah penduduk bertambah drastis"], answer: "B. Perekonomian secara umum membaik" },
+            { question: "Yang termasuk 'investasi' (I) dalam pendekatan pengeluaran adalah...", options: ["A. Pembelian obligasi pemerintah", "B. Pembangunan pabrik baru", "C. Pembelian mobil bekas", "D. Pengeluaran gaji pegawai"], answer: "B. Pembangunan pabrik baru" },
+            { question: "Untuk mendapatkan PNN (Produk Nasional Neto) dari PNB, kita harus mengurangi...", options: ["A. Pajak Tidak Langsung", "B. Subsidi", "C. Transfer Payment", "D. Penyusutan (Depresiasi)"], answer: "D. Penyusutan (Depresiasi)" },
+            { question: "Pendapatan Nasional Harga Konstan dihitung menggunakan...", options: ["A. Harga tahun dasar", "B. Harga tahun berjalan", "C. Harga rata-rata 5 tahun", "D. Harga pasar internasional"], answer: "A. Harga tahun dasar" },
+            { question: "Jika PDB > PNB, ini menunjukkan bahwa...", options: ["A. Investasi asing lebih kecil dari investasi dalam negeri", "B. Pendapatan faktor produksi WNA di DN lebih besar dari pendapatan WNI di LN", "C. Ekspor lebih kecil dari impor", "D. Penduduk negara itu lebih banyak yang bekerja di luar negeri"], answer: "B. Pendapatan faktor produksi WNA di DN lebih besar dari pendapatan WNI di LN" },
+            { question: "Berikut ini adalah contoh komponen 'laba' dalam pendekatan pendapatan, KECUALI...", options: ["A. Keuntungan perusahaan", "B. Surplus usaha", "C. Dividen", "D. Bunga deposito"], answer: "D. Bunga deposito" },
+            { question: "Faktor yang paling menentukan dalam pertumbuhan Pendapatan Per Kapita adalah...", options: ["A. Jumlah pinjaman luar negeri", "B. Selisih antara laju pertumbuhan ekonomi dan laju pertumbuhan penduduk", "C. Tingkat suku bunga bank sentral", "D. Jumlah ekspor tahunan"], answer: "B. Selisih antara laju pertumbuhan ekonomi dan laju pertumbuhan penduduk" }
+        ];
+
+        // 2. VARIABEL GLOBAL DAN LOCAL STORAGE KEYS
+        const TOTAL_QUESTIONS = quizData.length;
+        const LS_KEY_STATUS = 'kuis_status_selesai';
+        const LS_KEY_ANSWERS = 'kuis_jawaban_pengguna';
+        const LS_KEY_RESULTS = 'kuis_hasil_global'; // Untuk menyimpan hasil semua siswa
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+        let studentName = '';
+        let startTime = 0;
+        let timerInterval;
+
+        // 3. DOM ELEMENTS
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const completedMessage = document.getElementById('completed-message');
+        const studentNameInput = document.getElementById('student-name');
+        const startBtn = document.getElementById('start-btn');
+        const questionCard = document.getElementById('question-card');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const currentQIndexDisplay = document.getElementById('current-q-index');
+        const totalQCountDisplay = document.getElementById('total-q-count');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const resultComment = document.getElementById('result-comment');
+        const timeSpentDisplay = document.getElementById('time-spent');
+        const downloadContainer = document.getElementById('download-container');
+
+        // Mengatur total soal di awal
+        totalQCountDisplay.textContent = TOTAL_QUESTIONS;
+
+        /* --- FUNGSI UTAMA KUIS --- */
+
+        // 4. CEK STATUS PENYELESAIAN KUIS
+        function checkQuizStatus() {
+            const status = localStorage.getItem(LS_KEY_STATUS);
+            if (status === 'completed') {
+                // Sembunyikan semua dan tampilkan pesan selesai
+                startScreen.style.display = 'none';
+                quizScreen.style.display = 'none';
+                resultScreen.style.display = 'none';
+                completedMessage.style.display = 'block';
+                return true;
+            }
+            return false;
+        }
+
+        // 5. INISIALISASI
+        function initializeApp() {
+            if (checkQuizStatus()) return;
+
+            // Tambahkan event listener untuk mengaktifkan tombol mulai
+            studentNameInput.addEventListener('input', () => {
+                startBtn.disabled = studentNameInput.value.trim().length < 3;
+            });
+            
+            // Tampilkan tombol download hasil jika ada data
+            const results = JSON.parse(localStorage.getItem(LS_KEY_RESULTS) || '[]');
+            if (results.length > 0) {
+                 downloadContainer.style.display = 'block';
+            }
+        }
+
+        // 6. FUNGSI MULAI KUIS
+        function startQuiz() {
+            studentName = studentNameInput.value.trim();
+            if (studentName.length < 3) return;
+
+            // Sembunyikan layar awal dan tampilkan layar kuis
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+
+            // Reset waktu dan mulai timer
+            startTime = Date.now();
+            startTimer();
+
+            // Tampilkan soal pertama
+            displayQuestion();
+        }
+
+        // 7. FUNGSI TIMER
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+                const seconds = String(elapsedSeconds % 60).padStart(2, '0');
+                timeSpentDisplay.textContent = `${minutes}:${seconds}`;
+            }, 1000);
+        }
+
+        // 8. FUNGSI MENAMPILKAN SOAL
+        function displayQuestion() {
+            // Animasi: Fade out konten lama
+            questionCard.classList.remove('fade-in');
+            questionCard.classList.add('fade-out');
+
+            setTimeout(() => {
+                const q = quizData[currentQuestionIndex];
+                
+                questionText.textContent = q.question;
+                currentQIndexDisplay.textContent = currentQuestionIndex + 1;
+                optionsContainer.innerHTML = '';
+
+                q.options.forEach((option, index) => {
+                    const optionId = `q${currentQuestionIndex}-opt${index}`;
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.id = optionId;
+                    input.name = `question-${currentQuestionIndex}`;
+                    input.value = option;
+                    input.onchange = () => saveAnswer(option);
+
+                    const label = document.createElement('label');
+                    label.setAttribute('for', optionId);
+                    label.textContent = option;
+
+                    // Cek jika jawaban sudah pernah dipilih, centang radio button
+                    if (userAnswers[currentQuestionIndex] === option) {
+                        input.checked = true;
+                    }
+                    
+                    // Menonaktifkan opsi jika kuis sudah selesai
+                    if (localStorage.getItem(LS_KEY_STATUS) === 'completed') {
+                         input.disabled = true;
+                    }
+
+                    optionsContainer.appendChild(input);
+                    optionsContainer.appendChild(label);
+                });
+
+                updateNavigationButtons();
+                
+                // Animasi: Fade in konten baru
+                questionCard.classList.remove('fade-out');
+                questionCard.classList.add('fade-in');
+
+            }, 300); 
+        }
+
+        // 9. FUNGSI SIMPAN JAWABAN PENGGUNA
+        function saveAnswer(selectedOption) {
+            userAnswers[currentQuestionIndex] = selectedOption;
+            // Simpan sementara jawaban pengguna ke local storage (opsional untuk menghindari kehilangan data saat refresh)
+            localStorage.setItem(LS_KEY_ANSWERS, JSON.stringify(userAnswers));
+            
+            // Nonaktifkan opsi yang sudah dipilih (setelah user menjawab tidak bisa diubah lagi)
+            const radioButtons = document.querySelectorAll(`input[name="question-${currentQuestionIndex}"]`);
+            radioButtons.forEach(radio => radio.disabled = true);
+
+            updateNavigationButtons();
+        }
+
+        // 10. FUNGSI NAVIGASI
+        function navigateQuestion(direction) {
+            // Cek apakah jawaban sudah dikunci, jika belum, paksa user untuk menjawab
+            // Kita biarkan user maju mundur, tapi opsi terkunci setelah dipilih.
+
+            currentQuestionIndex += direction;
+
+            // Batasi indeks
+            if (currentQuestionIndex < 0) currentQuestionIndex = 0;
+            if (currentQuestionIndex >= TOTAL_QUESTIONS) {
+                // Jika sudah melewati batas, anggap selesai
+                showResult();
+                return;
+            }
+
+            displayQuestion();
+        }
+
+        // 11. FUNGSI UPDATE TOMBOL NAVIGASI
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+            if (currentQuestionIndex < TOTAL_QUESTIONS - 1) {
+                nextBtn.textContent = 'Selanjutnya →';
+                nextBtn.classList.remove('btn-secondary');
+                nextBtn.classList.add('btn-primary');
+            } else {
+                nextBtn.textContent = 'Kirim Jawaban & Lihat Hasil';
+                nextBtn.classList.remove('btn-primary');
+                nextBtn.classList.add('btn-secondary');
+                // Tombol "Kirim" hanya aktif jika semua soal sudah dijawab (opsional)
+                // nextBtn.disabled = userAnswers.includes(null);
+            }
+        }
+        
+        // 12. FUNGSI HITUNG SKOR DAN TAMPILKAN HASIL
+        function calculateScore() {
+            let score = 0;
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                if (userAnswers[i] === quizData[i].answer) {
+                    score++;
+                }
+            }
+            return score;
+        }
+
+        // 13. FUNGSI TAMPILKAN HASIL AKHIR
+        function showResult() {
+            clearInterval(timerInterval); // Hentikan timer
+            const finalScore = calculateScore();
+            const timeTaken = timeSpentDisplay.textContent;
+            const finishDate = new Date().toLocaleString();
+            
+            // Simpan status kuis di localStorage
+            localStorage.setItem(LS_KEY_STATUS, 'completed');
+            
+            // Kumpulkan data hasil
+            const resultData = {
+                name: studentName,
+                score: finalScore,
+                total: TOTAL_QUESTIONS,
+                time: timeTaken,
+                date: finishDate
+            };
+            
+            // Simpan hasil ke data global
+            saveGlobalResult(resultData);
+
+            // Tampilkan layar hasil
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            // Update tampilan
+            scoreDisplay.innerHTML = `${finalScore} / ${TOTAL_QUESTIONS}`;
+            
+            let comment = '';
+            const percentage = (finalScore / TOTAL_QUESTIONS) * 100;
+            
+            if (percentage >= 80) {
+                comment = 'Kerja bagus! Terus tingkatkan kemampuanmu di bidang Ekonomi. 💯';
+            } else if (percentage >= 60) {
+                comment = 'Hasil memuaskan! Anda memiliki pemahaman yang baik. 👍';
+            } else {
+                comment = 'Tetap semangat! Perlu pendalaman materi lagi, terutama konsep Pendapatan Nasional. 💪';
+            }
+
+            resultComment.textContent = comment;
+
+            // Nonaktifkan tombol mulai jika kuis sudah selesai
+            startBtn.disabled = true;
+        }
+
+        /* --- FUNGSI EKSPOR CSV --- */
+
+        // 14. SIMPAN DATA HASIL KUIS KE LOCAL STORAGE GLOBAL
+        function saveGlobalResult(newResult) {
+            let results = JSON.parse(localStorage.getItem(LS_KEY_RESULTS) || '[]');
+            
+            // Cek apakah siswa ini sudah pernah mengirim (berdasarkan nama)
+            const existingIndex = results.findIndex(r => r.name === newResult.name);
+
+            if (existingIndex === -1) {
+                results.push(newResult);
+                localStorage.setItem(LS_KEY_RESULTS, JSON.stringify(results));
+            }
+
+            // Tampilkan tombol download untuk guru/admin
+            downloadContainer.style.display = 'block';
+        }
+
+        // 15. FUNGSI DOWNLOAD HASIL KUIS (CSV)
+        function downloadResults() {
+            const results = JSON.parse(localStorage.getItem(LS_KEY_RESULTS) || '[]');
+            if (results.length === 0) {
+                alert("Tidak ada data hasil kuis untuk diunduh.");
+                return;
+            }
+
+            let csvContent = "Nama,Skor,Waktu Selesai,Tanggal\n"; // Header CSV
+
+            results.forEach(res => {
+                const row = [
+                    res.name.replace(/,/g, ''), // Hapus koma di nama agar tidak merusak format CSV
+                    `${res.score}/${res.total}`,
+                    res.time,
+                    res.date
+                ];
+                csvContent += row.join(",") + "\n";
+            });
+
+            // Membuat Blob dan link unduhan
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `hasil_kuis_ekonomi_${new Date().toLocaleDateString('id-ID').replace(/\//g, '-')}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Panggil fungsi inisialisasi saat halaman dimuat
+        initializeApp();
+    </script>
+</body>
+</html>
